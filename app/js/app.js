@@ -199,6 +199,15 @@ window.CCAF = window.CCAF || { pages: [] };
       }
     }
 
+    // Wrap each table in a horizontal-scroll container so wide tables
+    // scroll on their own instead of overflowing the window on phones
+    body.querySelectorAll("table").forEach(function(tb) {
+      if (tb.parentNode.classList && tb.parentNode.classList.contains("table-scroll")) return;
+      const wrap = el('<div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls horizontally"></div>');
+      tb.parentNode.insertBefore(wrap, tb);
+      wrap.appendChild(tb);
+    });
+
     // Collapse each lab into a <details> (collapsed by default) to cut scrolling
     body.querySelectorAll(".lab").forEach(function(lab) {
       const head = lab.querySelector(".lab-head");
