@@ -1,6 +1,6 @@
 # CCA-F: The Marcus Files
 
-A story-driven, hands-on study guide for the **Certified Claude Architect – Foundational (CCA-F)** exam.
+A story-driven, hands-on study guide for the **Claude Certified Architect – Foundations** exam (exam code **CCAR-F**).
 
 Follow Marcus — a Senior CCA at Apex Consulting's AI Center of Excellence — through eight client engagements. Each episode is one exam domain in costume: Marcus hits a real production problem, looks up the official docs on the viewscreen, and rebuilds the system. **You build it alongside Marcus**, step by step, in your own terminal.
 

@@ -107,7 +107,7 @@ client = anthropic.Anthropic()
 def run_subagent(role_prompt: str, task_packet: str) -> str:
     """A brand-new context every call. The subagent knows ONLY task_packet."""
     resp = client.messages.create(
-        model="claude-sonnet-4-6", max_tokens=1024,
+        model="claude-sonnet-5", max_tokens=1024,
         system=role_prompt,
         messages=[{"role": "user", "content": task_packet}],
     )

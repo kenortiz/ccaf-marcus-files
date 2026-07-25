@@ -13,3 +13,12 @@ CCA-F-The-Worf-Story.md
 
 # Local course materials (Anthropic Academy, etc.) — not part of this project
 anthropic-academy/
+
+# Anthropic's copyrighted exam guide / policy PDFs — never publish these
+official-anthropic-exam-resources/
+
+# Working notes and audit output. The audit quotes the exam guide verbatim
+# (including sample questions and answer rationales), so it stays local.
+audit/
+HANDOFF-*.md
+claude-code-tools-comparison.md

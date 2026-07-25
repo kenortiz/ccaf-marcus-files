@@ -114,7 +114,7 @@ A small script Claude Code runs <em>automatically</em> at a fixed lifecycle mome
 <div class="lab">
   <div class="lab-head">Engagement Lab · Build 1 — Production Guardrail Config</div>
   <p>You are Marcus. Build the Atlas Engineering guardrail config on your own machine, then <strong>try to break it</strong>. Everything runs locally — no API spend except your Claude plan.</p>
-  <div class="co tip"><span class="co-t">⏱ Short on time? The critical path</span>The keystone is <strong>Steps 0 → 1 → 4 → 6</strong>: write CLAUDE.md (guidance), add the PreToolUse hook (guarantee), then watch the hook block what CLAUDE.md only asked for. That single contrast is the whole of Domain 3. <strong>Steps 2 and 3 are optional hygiene</strong> (modular rules, a skill) — skip them on a first pass and come back.</div>
+  <div class="co tip"><span class="co-t">⏱ Short on time? The critical path</span>The keystone is <strong>Steps 0 → 1 → 4 → 6</strong>: write CLAUDE.md (guidance), add the PreToolUse hook (guarantee), then watch the hook block what CLAUDE.md only asked for. That single contrast is the whole of Domain 3. If you're rationing time, run those four hands-on and <em>read</em> Steps 2, 3 and 5 — modular rules, skills and plan mode are each directly exam-tested, so don't skip them entirely.</div>
 
   <div class="step"><input type="checkbox" data-key="ep1.s0a"><div class="step-body">
     <div class="step-t">Step 0a — Install Claude Code</div>
@@ -161,14 +161,16 @@ pip install ruff</pre></div>
   </div></div>
 
   <div class="step"><input type="checkbox" data-key="ep1.s2"><div class="step-body">
-    <div class="step-t">Step 2 — Modular rules: keep the constitution lean <span style="color:var(--text-dim);font-weight:400">· optional hygiene</span></div>
+    <div class="step-t">Step 2 — Modular rules: keep the constitution lean <span style="color:var(--text-dim);font-weight:400">· exam-tested</span></div>
     <p>Two ways to avoid bloating the always-loaded file. (A) import another file from CLAUDE.md:</p>
     <div class="codeblock"><span class="cb-label">CLAUDE.md (add a line)</span><pre>Testing conventions are in @./standards/testing.md</pre></div>
-    <p>(B) a conditional rule that loads <em>only</em> when matching files are touched — create <code>.claude/rules/tests.md</code>. <em>(Path-scoped rule files are version-dependent; if your Claude Code doesn't pick this up, fold the same guidance into <code>CLAUDE.md</code> behind an <code>@import</code> instead — the determinism class is identical.)</em></p>
+    <p>(B) a conditional rule that loads <em>only</em> when matching files are touched — create <code>.claude/rules/tests.md</code> with a <code>paths:</code> glob in its YAML frontmatter:</p>
     <div class="codeblock"><span class="cb-label">.claude/rules/tests.md</span><pre>---
 paths: ["**/*.test.py"]
 ---
 Tests must use pytest. Use fixtures, not hardcoded data.</pre></div>
+    <div class="co lens"><span class="co-t">🔍 Path-scoped rule vs. a subdirectory CLAUDE.md</span>
+    Both scope guidance — but they scope it differently, and that's the discriminator the exam tests. A <strong>subdirectory <code>CLAUDE.md</code> is directory-bound</strong>: it applies to work under that folder. A <strong><code>.claude/rules/</code> file is pattern-bound</strong>: <code>paths: ["**/*.test.tsx"]</code> follows the <em>file type</em> wherever it lives. So when a convention spans many directories — every test file in the repo, every Terraform file under a dozen modules — reach for path-scoped rules; a per-directory CLAUDE.md would mean copying the same guidance into each one and keeping them in sync forever.</div>
     <dl class="decision">
       <dt>DECISION</dt><dd>Load detail on demand instead of always.</dd>
       <dt>LENS</dt><dd>Context is a budget.</dd>
@@ -291,6 +293,34 @@ exit 0   # silence = no objection; normal permission flow continues</pre></div>
   </div></div>
 </div>
 
+<h2>Four more things Atlas asked about</h2>
+<p>The dev lead has follow-ups, and they're all exam material. Marcus takes them in order.</p>
+
+<h3>1 · "Which config files actually loaded?"</h3>
+<p>When behaviour differs between two engineers — or between two of your own sessions — stop guessing and run <code>/memory</code>. It lists exactly which memory files were loaded and from where. The classic bug it catches: a convention that lives in someone's <strong>user-level</strong> <code>~/.claude/CLAUDE.md</code>, so it works perfectly on their machine and doesn't exist for the new hire. Same symptom, and <code>/memory</code> names the cause in one command.</p>
+<div class="co tip"><span class="co-t">💡 Where things live, in one line</span>
+Shared with the team goes in the repo (<code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code>, <code>.claude/commands/</code>, <code>.claude/skills/</code>, <code>.claude/rules/</code>) and gets committed. Personal preference goes under <code>~/.claude/</code> — same filenames, your machine only. If a teammate needs it to work, it belongs in git.</div>
+
+<h3>2 · "Can it explore without wrecking my context?"</h3>
+<p>Yes — that's what the <strong>Explore subagent</strong> is for. Discovery is verbose: grepping a large repo, reading a dozen files to find where something is defined. Do it in your main conversation and the transcript fills with output you'll never need again, crowding out the work itself. Explore runs the discovery in its own context and returns a <em>summary</em>. Same lens as EP 04's subagents — isolation is the point — and the same lens as plan mode: keep the expensive, noisy part out of the room where decisions get made.</p>
+
+<h3>3 · "I closed my terminal — is that work gone?"</h3>
+<p>No. Sessions can be resumed by id or name:</p>
+<div class="codeblock"><span class="cb-label">terminal</span><pre>claude --resume atlas-migration-audit</pre></div>
+<p>And when you want two divergent explorations from one shared baseline — "what if we do it with a hook, what if we do it in the tool?" — <strong>fork</strong> the session instead of branching one transcript into confusion. Forking starts a new session id from the same accumulated context, so both branches inherit the analysis and neither pollutes the other.</p>
+<div class="co lens"><span class="co-t">🔍 Resume, or start fresh with a summary?</span>
+Resuming carries <em>everything</em> forward — including tool results that may now be stale. If files have changed since, say so explicitly ("<code>auth.py</code> and <code>models.py</code> changed since we last looked; re-read them before advising") so the session re-checks rather than trusting its own outdated notes. And when the old context is mostly stale — a long session about code that has since been rewritten — <strong>start fresh and inject a structured summary</strong> of what was decided. Carrying stale detail forward is worse than carrying nothing; a resumed session will confidently reason from files that no longer look like that.</div>
+
+<h3>4 · "It gets my intent wrong on the first try."</h3>
+<p>Marcus's three habits, in the order he reaches for them:</p>
+<ul>
+  <li><strong>Show, don't describe.</strong> When prose keeps getting interpreted differently than you meant, stop rewriting the prose. Give <strong>two or three concrete input→output examples</strong> of the transformation you want. Examples settle ambiguity that adjectives can't — the same principle as EP 05's few-shot prompting, applied to your own workflow.</li>
+  <li><strong>Let it interview you.</strong> Ask Claude to <em>ask questions first</em> — "before implementing, ask me anything that's ambiguous." It surfaces the decisions you hadn't thought about while they're still cheap, instead of discovering them in a finished implementation built on a wrong assumption.</li>
+  <li><strong>Write the tests first, then iterate on failures.</strong> Give it a test suite covering expected behaviour and edge cases, then hand back the failures. Now correctness has an external referee instead of resting on whether the code looks right.</li>
+</ul>
+<div class="co tip"><span class="co-t">💡 One message or several?</span>
+If several problems <strong>interact</strong> — a schema change that touches parsing and validation together — put them in a <em>single</em> message so the fix accounts for all of them at once. If they're <strong>independent</strong>, fix them <em>sequentially</em>, one message each: you keep the blast radius small and you can tell which change caused what. Batching independent fixes is how one bad change hides inside four good ones.</div>
+
 <h2>Debrief — back at Atlas Engineering</h2>
 <div class="story">
   <div class="scene">INT. ATLAS ENGINEERING — DEVOPS TEAM AREA — 3:30 PM</div>
@@ -332,6 +362,36 @@ exit 0   # silence = no objection; normal permission flow continues</pre></div>
         { t: "The user-level ~/.claude/CLAUDE.md.", correct: true, why: "Personal preferences belong at user level — they follow the developer across all projects and never pollute the team's shared config." },
         { t: "A PreToolUse hook that injects the preference into each prompt.", why: "A deterministic mechanism for a matter of taste — the dial turned the wrong way.", trap: "Over-engineered" },
         { t: ".claude/settings.json, committed to git.", why: "Settings hold configuration like hooks and permissions, and committing it shares it with everyone — both wrong for a personal preference.", trap: "Other (hierarchy misread)" }
+      ]
+    },
+    {
+      q: "S2 · A team keeps a /deploy-check slash command that every engineer on the repo should get automatically when they clone it. Where does the command file belong?",
+      dom: "D3",
+      opts: [
+        { t: "In .claude/commands/ inside the repository, committed to git.", correct: true, why: "Project scope means it lives in the repo and travels with a clone — the same rule as .claude/rules/ and .claude/skills/. Anything the team needs to work must be in version control." },
+        { t: "In ~/.claude/commands/ on each engineer's machine.", why: "That's user scope — personal, machine-local. It works for the person who created it and silently doesn't exist for everyone else. Fine for a personal variant; wrong for a team requirement.", trap: "Other (scope misread)" },
+        { t: "Pasted into the project CLAUDE.md so it's always loaded.", why: "CLAUDE.md is always-loaded guidance, not an invocable command — you'd pay its context cost in every session and still have nothing to trigger.", trap: "Wrong root cause" },
+        { t: "In .claude/settings.json under a customCommands key.", why: "Settings hold hooks and permissions. There's no customCommands key — commands are files on disk.", trap: "Fictional feature" }
+      ]
+    },
+    {
+      q: "S2 · A convention applies to every test file in the repo — and test files live scattered across a dozen feature directories, not in one tests/ folder. What loads that convention only when a test file is being edited?",
+      dom: "D3",
+      opts: [
+        { t: "A .claude/rules/ file with paths: [\"**/*.test.tsx\"] in its YAML frontmatter.", correct: true, why: "Path-scoped rules are pattern-bound: the glob follows the file type wherever it lives, and the guidance loads only when a matching file is touched. One file, whole repo, zero always-loaded cost." },
+        { t: "A CLAUDE.md in each directory that contains test files.", why: "Subdirectory CLAUDE.md files are directory-bound, so spanning a dozen folders means a dozen copies to write and keep in sync forever. This is the exact discriminator: convention spans directories → path-scoped rule.", trap: "Other (mechanism misread)" },
+        { t: "The whole convention in the root CLAUDE.md.", why: "Correct behaviour, wasteful mechanism — it's then loaded into every session including ones that never touch a test. Conditional loading is the point.", trap: "Other (context budget)" },
+        { t: "A PreToolUse hook that injects the convention when the edited path matches.", why: "A deterministic enforcement mechanism used to deliver style guidance. If it's advice, it's guidance; save hooks for things that must not happen.", trap: "Over-engineered" }
+      ]
+    },
+    {
+      q: "S2 · You resume a week-old session to continue a refactor. In the meantime three of the files it analyzed were substantially rewritten. Best move?",
+      dom: "D3",
+      opts: [
+        { t: "Resume, but explicitly tell the session which files changed and to re-read them before advising.", correct: true, why: "Resumption carries the old tool results forward as if still true. Naming the changed files forces a re-read instead of confident reasoning from a stale snapshot. If most of the context were stale, the better move would be a fresh session plus a structured summary of what was decided." },
+        { t: "Resume and continue — the session already understands the architecture.", why: "That understanding is built on file contents that no longer exist. A resumed session doesn't know anything changed, and stale specifics are worse than none because they're asserted confidently.", trap: "Wrong root cause" },
+        { t: "Start completely fresh with no context and re-derive everything.", why: "Safe but wasteful — it throws away decisions and rationale that are still valid. The decisions didn't go stale; the file contents did.", trap: "Other (proportionality)" },
+        { t: "Fork the session so the stale context stays in the original.", why: "Forking is for exploring divergent branches from a shared baseline. It copies the stale context into the fork rather than refreshing it — the staleness follows you.", trap: "Other (mechanism misread)" }
       ]
     },
     {

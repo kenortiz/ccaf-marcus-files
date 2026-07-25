@@ -93,12 +93,39 @@ An <strong>MCP server</strong> wraps an external system (database, GitHub, your 
 <div class="co tip"><span class="co-t">💡 The tool-vs-resource rule</span>
 Ask: <em>who decides this happens?</em> If the model should decide in-flight ("I need this customer's orders now") → <strong>tool</strong>. If your application decides what context to supply ("every session gets the current policy doc") → <strong>resource</strong>. Exam questions love an action wrongly modeled as a resource, or static reference data wrongly modeled as a tool the model must remember to call.</div>
 
+<h2>Wiring MCP servers up: where config lives</h2>
+<p>Riley's team asks the obvious follow-up: <em>where does any of this get configured?</em> Marcus draws the two files that matter, because the exam cares which one you reach for.</p>
+<table>
+  <tr><th>Scope</th><th>File</th><th>Use it for</th></tr>
+  <tr><td><strong>Project</strong></td><td><code>.mcp.json</code> in the repo root — <strong>checked into git</strong></td><td>Servers the whole team needs. Everyone who clones the repo gets them.</td></tr>
+  <tr><td><strong>User</strong></td><td><code>~/.claude.json</code> — your machine only</td><td>Personal or experimental servers you don't want to impose on teammates.</td></tr>
+</table>
+<p>Both are active at once: tools from every configured server are discovered at connection time and offered to the model together. "Where should this server live?" is answered by <em>who needs it</em>, not by what it does.</p>
+<div class="codeblock"><span class="cb-label">.mcp.json — note the credential</span><pre>{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_TOKEN": "\${GITHUB_TOKEN}" }
+    }
+  }
+}</pre></div>
+<div class="co why"><span class="co-t">🎯 Why the <code>\${VAR}</code> matters</span>
+The file is committed to git, so a literal token would be a secret in version control — permanently, across every clone and fork. <strong>Environment-variable expansion</strong> (<code>\${GITHUB_TOKEN}</code>, or <code>\${VAR:-default}</code> for a fallback) lets the config be shared while each developer supplies their own credential. This is the same lens as EP 01's "never put secrets in config": share the <em>shape</em>, never the secret.</div>
+
+<div class="co lens"><span class="co-t">🔍 Three MCP judgment calls the exam likes</span>
+<ul style="margin:8px 0 0;padding-left:1.4em">
+  <li><strong>Resources as a catalog.</strong> A resource isn't only a single document — expose issue summaries, a docs hierarchy, or a database schema as resources and the agent stops burning exploratory tool calls to discover what exists.</li>
+  <li><strong>The agent ignores your MCP tool and uses <code>Grep</code> instead.</strong> That's not a bug in tool routing — it's the same root cause as this whole episode. The built-in tool's description is doing a better job than yours. <strong>Improve the MCP tool's description</strong>; don't remove the built-in.</li>
+  <li><strong>Community server vs. custom build.</strong> For a standard integration (Jira, GitHub, Slack), prefer an existing community server — it's maintained, and you're not on the hook for protocol details. Reserve custom servers for genuinely team-specific workflows. Building your own Jira server is the over-engineered distractor.</li>
+</ul></div>
+
 <h2>Structured errors: failure as data, not apology</h2>
 <p>The second root cause at Pinnacle Retail: every backend failure came back as the string <code>"operation failed"</code>. The agent can't act on that — retry? give up? escalate? It has no idea, so it apologizes and stalls. Marcus's standard error payload:</p>
 <div class="codeblock"><span class="cb-label">a structured error result</span><pre>{
   "isError": true,
   "errorCategory": "transient",      // transient | validation | business | permission
-  "retryable": true,
+  "isRetryable": true,
   "message": "Order service timed out after 5s.",
   "suggestion": "Retry once; if it fails again, tell the customer and offer escalation."
 }</pre></div>
@@ -140,7 +167,7 @@ async def get_customer(args):
     if not c:
         return {"content": [{"type": "text", "text":
             '{"isError": true, "errorCategory": "validation", '
-            '"retryable": false, "message": "No customer with that email."}'}]}
+            '"isRetryable": false, "message": "No customer with that email."}'}]}
     VERIFIED.add(c["id"])   # mark identity verified
     return {"content": [{"type": "text", "text": str(c)}]}</pre></div>
     <dl class="decision">
@@ -162,12 +189,12 @@ async def process_refund(args):
     # GATE 1 — identity must already be verified (deterministic precondition).
     if args["customer_id"] not in VERIFIED:
         return {"content": [{"type": "text", "text":
-            '{"isError": true, "errorCategory": "permission", "retryable": false, '
+            '{"isError": true, "errorCategory": "permission", "isRetryable": false, '
             '"message": "Identity not verified. Call get_customer first."}'}]}
     # GATE 2 — the $500 cap (deterministic threshold).
     if args["amount"] > 500:
         return {"content": [{"type": "text", "text":
-            '{"isError": true, "errorCategory": "business", "retryable": false, '
+            '{"isError": true, "errorCategory": "business", "isRetryable": false, '
             '"message": "Refund over $500 requires human approval. Escalating."}'}]}
     return {"content": [{"type": "text", "text":
         '{"status": "refunded", "amount": ' + str(args["amount"]) + '}'}]}</pre></div>
@@ -226,7 +253,27 @@ valid refund      -> <span class="ok">{"status": "refunded", "amount": 50}</span
         { t: "Add an intent-classification model in front that routes to the correct tool.", why: "A second AI system to compensate for bad descriptions — now you maintain, monitor, and debug two.", trap: "Over-engineered" },
         { t: "Merge them into one well-described tool (they all query order history) with clear parameters.", correct: true, why: "They overlap entirely — the model is coin-flipping between synonyms. Fewer, sharper, non-overlapping tools is the root-cause fix." },
         { t: "Add a system-prompt section explaining which of the three tools to use in which case.", why: "Patches over the real problem (redundant tools) and burns always-loaded context to do it.", trap: "Wrong root cause" },
-        { t: "Set tool_choice to force the correct tool for each request.", why: "Forcing requires already knowing the right tool per request — which is the whole problem. Forcing is for guaranteed-shape output, not routine routing.", trap: "Fictional feature / misapplied" }
+        { t: "Expand each of the three descriptions to spell out what it does, when to use it, and when not to.", why: "This is the right FIRST move when tools are genuinely distinct but thinly described. These three aren't distinct — they all query order history. Beautifully describing a redundant set still leaves the model choosing between synonyms. Remove the redundancy first, then describe well.", trap: "Wrong root cause" }
+      ]
+    },
+    {
+      q: "S4 · Different situation: an agent has get_customer (\"Retrieves customer information\") and lookup_order (\"Retrieves order details\"). Asked \"check my order #12345\", it often calls get_customer. The two tools do genuinely different jobs, but both descriptions are one line and both accept similar-looking identifiers. Most effective FIRST step?",
+      dom: "D2",
+      opts: [
+        { t: "Expand both descriptions: input formats each handles, example queries, edge cases, and explicit boundaries versus the other tool.", correct: true, why: "Descriptions are the model's entire decision surface, and here they're too thin to tell two legitimately different tools apart. Lowest effort, highest leverage, and it fixes the root cause. Contrast the previous question: there the tools were redundant, so merging was right. Distinct-but-vague → describe. Redundant → consolidate." },
+        { t: "Consolidate both into one lookup_entity tool that accepts any identifier and picks the backend internally.", why: "A defensible architecture eventually, but far more work than a 'first step' warrants — and unlike the redundant-tools case, these two do genuinely different jobs worth keeping apart.", trap: "Over-engineered" },
+        { t: "Add 5–8 few-shot examples to the system prompt showing order queries routing to lookup_order.", why: "Adds permanent token overhead to every request and leaves the thin descriptions in place. It compensates for the root cause instead of removing it.", trap: "Wrong root cause" },
+        { t: "Add a routing layer that parses the user's input for keywords and identifier patterns, then pre-selects the tool.", why: "Bypasses the language understanding you're paying for, and now you own a parser that has to keep up with how people actually phrase things.", trap: "Over-engineered" }
+      ]
+    },
+    {
+      q: "S4 · Your team's agent needs a GitHub MCP server that every engineer on the repo should get automatically, authenticated with each person's own token. You also want a personal, half-broken experimental server that must not affect teammates. Correct configuration?",
+      dom: "D2",
+      opts: [
+        { t: "GitHub server in the project's .mcp.json using ${GITHUB_TOKEN} expansion (committed to git); the experimental server in your own ~/.claude.json.", correct: true, why: "Project scope = .mcp.json in the repo, shared through version control; user scope = ~/.claude.json, your machine only. Environment-variable expansion keeps the shared file free of anyone's actual credential. Both are active at once, so you lose nothing by splitting them." },
+        { t: "Both servers in .mcp.json, with the experimental one commented out until it works.", why: "Commenting things in and out of a committed config is a merge conflict waiting to happen, and it puts your personal experiment in everyone's repo. Scope is about who needs it.", trap: "Wrong root cause" },
+        { t: "Both in ~/.claude.json, and ask teammates to copy the GitHub block into theirs.", why: "Manual propagation of shared config — it drifts the moment one person forgets. That's exactly the problem project scope solves.", trap: "Other (scope misread)" },
+        { t: "GitHub server in .mcp.json with the token pasted in directly, since the repo is private.", why: "A private repo is still permanent version-controlled history, across every clone and fork, and it's one visibility change from public. Credentials never go in committed config — expand them from the environment.", trap: "Other (secret in config)" }
       ]
     },
     {

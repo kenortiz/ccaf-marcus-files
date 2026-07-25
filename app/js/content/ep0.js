@@ -22,7 +22,7 @@ window.CCAF.pages.push({
   body: `
 <div class="story">
   <div class="scene">INT. APEX CONSULTING GROUP — OPEN PLAN — TUESDAY, 9:04 AM</div>
-  <p>The credential email arrives while Marcus is looking at something else. <strong>Certified Claude Architect — Foundational. PASS.</strong></p>
+  <p>The credential email arrives while Marcus is looking at something else. <strong>Claude Certified Architect — Foundations. PASS.</strong></p>
   <p>He reads it once, sets his coffee down, and reads it again. Then he minimizes the tab, because his manager Sam has already sent a Slack message that says: <em>"🎉 MARCUS!!! HUGE for the practice's AI transformation story!!! (How did I know before you told me??? I set a Google Alert for Anthropic cert announcements. Don't tell HR.)"</em></p>
   <p>Within four minutes, Sam has posted to the all-hands channel, added "AI-Certified Team ✓" to the practice deck, and scheduled a "Celebrating Our Win" team lunch for Thursday. Marcus has sent one reply: <em>"Thanks."</em></p>
   <p>Jordan, the junior analyst, spins around from the adjacent desk. Jordan has been at Apex for eleven weeks and has opinions about everything, including fine-tuning. "Does this mean we can take on the Pinnacle Retail engagement? I've been working on a proposal — I think we should add a custom routing layer and maybe a sentiment classifier—"</p>
@@ -128,7 +128,7 @@ On this exam, the answer that looks <em>almost too simple</em> is often correct,
   <tr><td>1</td><td>Customer Support Agent</td><td>Pinnacle Retail</td><td>D1, D2, D5</td><td>EP 02–03</td></tr>
   <tr><td>2</td><td>Code Generation with Claude Code</td><td>Atlas Engineering (dev team)</td><td>D3, D5</td><td>EP 01</td></tr>
   <tr><td>3</td><td>Multi-Agent Research System</td><td>Vertex Research</td><td>D1, D2, D5</td><td>EP 04</td></tr>
-  <tr><td>4</td><td>Developer Productivity Tools</td><td>Atlas Engineering (legacy codebase crew)</td><td>D2, D3, D1</td><td>EP 01–02, 07</td></tr>
+  <tr><td>4</td><td>Developer Productivity with Claude<br><span style="font-size:13px;color:var(--text-dim)">Agent SDK · built-in tools · MCP servers</span></td><td>Atlas Engineering (legacy codebase crew)</td><td>D2, D3, D1</td><td>EP 02, 07</td></tr>
   <tr><td>5</td><td>Claude Code for CI/CD</td><td>Internal — Apex Platform Team</td><td>D3, D4</td><td>EP 07</td></tr>
   <tr><td>6</td><td>Structured Data Extraction</td><td>Cascade Commerce</td><td>D4, D5</td><td>EP 05–06</td></tr>
 </table>
@@ -150,13 +150,27 @@ The model placed in a <strong>loop</strong>: it's given tools, decides which to 
 An open standard for plugging external systems (databases, GitHub, Slack, company APIs) into the model — one shared "USB port" instead of a custom connector per system.</div>
 
 <h2>Exam logistics (the short version)</h2>
+<p>The credential is <strong>Claude Certified Architect – Foundations</strong>; the exam code you'll see at registration is <strong>CCAR-F</strong>.</p>
 <ul>
-  <li><strong>~60 multiple-choice questions</strong>, 1 correct of 4, drawn from <strong>4 of the 6 scenarios</strong> at random.</li>
-  <li><strong>Pass = 720/1000</strong> · ~120 minutes · proctored · no docs, no Claude, no pausing.</li>
-  <li><strong>No guessing penalty — answer every question.</strong></li>
+  <li><strong>60 questions</strong> · <strong>120 minutes</strong> · drawn from <strong>4 of the 6 scenarios</strong> at random.</li>
+  <li><strong>Two item formats: multiple-choice <em>and</em> multiple-response.</strong> Every item tells you <em>how many</em> responses to select — read that line first. (More on why this matters in <a href="#/ep8">EP 08</a>.)</li>
+  <li><strong>Pass = a scaled score of 720</strong> on a 100–1,000 scale. Scoring is <strong>criterion-referenced</strong>: you're measured against a fixed standard, not graded on a curve against other candidates.</li>
+  <li><strong>Your score report</strong> gives pass/fail, the scaled score, and <strong>percent correct per domain</strong>. The per-domain numbers are diagnostic only — the pass/fail decision is the total scaled score.</li>
+  <li><strong>Proctored</strong> — delivered by <strong>Pearson VUE</strong>, either online-proctored or at a test center. No docs, no Claude, no unscheduled breaks.</li>
   <li>Booking bar: don't sit until you're at <strong>85%+ on mocks</strong> consistently. 720 leaves no margin for a bad day.</li>
   <li>A list of <strong>explicitly out-of-scope topics</strong> (fine-tuning, embeddings, RLHF, hosting…) lives in <a href="#/ref">The Playbook</a> — out-of-scope answers are usually the "fictional feature" distractor.</li>
 </ul>
+
+<div class="co lens"><span class="co-t">🗓️ Booking, exam day, and after</span>
+<ul style="margin:8px 0 0;padding-left:1.4em">
+  <li><strong>Registration</strong> runs through the Anthropic Partner Academy; you then create a Pearson VUE account to schedule. <strong>Fee: $125 USD</strong> per attempt.</li>
+  <li><strong>Cancel or reschedule at least 24 hours out</strong>, or you forfeit the fee. Accommodations must be requested <em>and approved</em> by Pearson VUE <strong>before</strong> you schedule — don't book first.</li>
+  <li><strong>Bring government-issued photo ID</strong>, and make sure the name on it matches your registration <em>exactly</em>.</li>
+  <li>You accept a <strong>confidentiality/NDA agreement</strong> before the exam starts. Decline it and the session ends with no refund.</li>
+  <li><strong>Clear your workspace</strong>: no notes, books, phones, smart watches, headphones, or second monitors. Using any AI product or service during the exam is prohibited.</li>
+  <li><strong>Failed it?</strong> Wait 14 days after the first attempt, 30 after the second, 90 after the third — up to <strong>four attempts per rolling 12 months</strong>. The fee applies each time.</li>
+  <li><strong>The credential is valid 12 months.</strong> Renew on time with a <em>free, non-proctored</em> assessment on the Partner Academy. Let it lapse and you retake the full exam at full price.</li>
+</ul></div>
 <div class="co tip"><span class="co-t">💡 Heads-up</span>This is an <strong>unofficial</strong> guide, and exam specifics — question count, the pass mark, scenario mix, time — <strong>can change</strong>. Treat the numbers above as a current snapshot and confirm everything against the <strong>official CCA-F exam guide</strong> and the live docs before you book. The reasoning this guide trains is the durable part.</div>
 
 <h2>How to use this guide</h2>
@@ -217,7 +231,7 @@ An open standard for plugging external systems (databases, GitHub, Slack, compan
       opts: [
         { t: "Work it until certain — early questions build confidence.", why: "Five minutes on one question while 46 wait is how people fail with knowledge they had.", trap: "Other (pace control)" },
         { t: "List what the scenario requires, pick the option meeting more requirements, flag it, move on.", correct: true, why: "The triage rule: requirements-match → lean → flag → move. A later question often unlocks a flagged one." },
-        { t: "Skip it and leave it blank to save time.", why: "No guessing penalty — never leave blanks. Answer, flag, move on.", trap: "Other (pace control)" },
+        { t: "Skip it and leave it blank to save time.", why: "A blank is certainly wrong, and the guide describes no penalty for a wrong answer — so never leave blanks. Answer, flag, move on.", trap: "Other (pace control)" },
         { t: "Pick the most technically sophisticated option — this is an architect exam.", why: "Backwards: the deliberately simple answer is often correct; sophistication is how distractors disguise themselves.", trap: "Over-engineered" }
       ]
     },

@@ -48,7 +48,7 @@ window.CCAF.pages.push({
   <tr><td>1</td><td><strong>Customer Support Agent</strong> (EP 02–03)</td><td>D1, D2, D5</td><td>Refund without identity check (→ gate, not prompt) · escalation via sentiment/self-confidence (→ criteria + few-shot) · raw-transcript handoff (→ structured) · loop ends on parsed text (→ stop_reason)</td></tr>
   <tr><td>2</td><td><strong>Code Gen with Claude Code</strong> (EP 01)</td><td>D3, D5</td><td>Must-hold rule in CLAUDE.md (→ hook) · big refactor in direct mode (→ plan first) · personal taste in project config (→ user level) · secrets in config (→ never)</td></tr>
   <tr><td>3</td><td><strong>Multi-Agent Research</strong> (EP 04)</td><td>D1, D2, D5</td><td>Subagent "inherits" context (→ it doesn't; pass packets) · duplicated work (→ partition first) · fabricated citations (→ provenance schema + verification) · 0-results treated as timeout (→ different categories)</td></tr>
-  <tr><td>4</td><td><strong>Developer Productivity Tools</strong> (EP 02, 07)</td><td>D2, D3, D1</td><td>Tool sprawl/overlap (→ consolidate + describe) · powers granted "for flexibility" (→ least privilege) · vague descriptions (→ boundary-setting ones)</td></tr>
+  <tr><td>4</td><td><strong>Developer Productivity with Claude</strong> (EP 02, 07)<br><span style="font-size:13px;color:var(--text-dim)">Agent SDK · built-in tools · MCP servers</span></td><td>D2, D3, D1</td><td>Vague descriptions (→ expand them <em>first</em>; consolidate only if genuinely redundant) · powers granted "for flexibility" (→ least privilege) · wrong built-in tool (→ Grep=content, Glob=paths, Edit=targeted, Read+Write=fallback) · MCP server scope/creds (→ <code>.mcp.json</code> project vs <code>~/.claude.json</code> user, <code>\${VAR}</code> expansion) · agent prefers Grep over a better MCP tool (→ improve the MCP description)</td></tr>
   <tr><td>5</td><td><strong>Claude Code for CI/CD</strong> (EP 07)</td><td>D3, D4</td><td>Prose verdict grepped (→ JSON + validate) · noisy reviews ignored (→ severity criteria, out-of-scope list) · reviewer with write access (→ read-only) · malformed output gates anyway (→ fail safe + alert)</td></tr>
   <tr><td>6</td><td><strong>Structured Data Extraction</strong> (EP 05–06)</td><td>D4, D5</td><td>All-required schema causes invention (→ nullable) · "respond in JSON please" (→ forced tool) · blind retries (→ feed the error back) · one bad doc kills batch (→ isolate + route) · schema "guaranteed the values" (→ shape ≠ truth)</td></tr>
 </table>
@@ -64,7 +64,8 @@ window.CCAF.pages.push({
 </table>
 
 <h2>OUT OF SCOPE — if an answer hinges on these, it's bait</h2>
-<p>Fine-tuning · model training / internals · RLHF · embeddings · vector databases (as a topic) · authentication/billing · hosting/infrastructure · cloud configs (Bedrock/Vertex) · computer use · vision · streaming internals · rate limits · token-counting mechanics · prompt-caching internals.</p>
+<p>Fine-tuning / training custom models · model internals &amp; weights · Constitutional AI / RLHF · embedding models &amp; <strong>vector database <em>implementation details</em></strong> · authentication/billing/account management · deploying or hosting MCP servers (infra, networking, containers) · cloud configs (AWS/GCP/Azure) · computer use · vision · streaming / server-sent events · rate limits, quotas, pricing calculations · OAuth &amp; API-key rotation · token-counting &amp; tokenization specifics · prompt-caching implementation details (beyond knowing it exists) · <strong>performance benchmarking / model comparison metrics</strong> · <strong>deep language- or framework-specific implementation</strong> (beyond what tool and schema config needs).</p>
+<div class="co tip"><span class="co-t">💡 Read the exclusions precisely</span>Several are scoped to <em>implementation detail</em>, not the concept. Vector databases are a fair part of a scenario's backdrop — it's their <em>implementation details</em> that are excluded. Same with prompt caching: knowing it exists is in scope; how it's implemented isn't. Don't reject an option merely for naming one of these words.</div>
 
 <h2>Glossary (the fast pass)</h2>
 <table>
@@ -73,7 +74,7 @@ window.CCAF.pages.push({
   <tr><td>stop_reason</td><td>Machine-readable end-of-reply flag: tool_use (continue), end_turn (done), max_tokens (truncated — incident).</td></tr>
   <tr><td>Hook</td><td>Script auto-fired at a lifecycle moment (PreToolUse can block; PostToolUse checks after; also SessionStart, UserPromptSubmit, Stop…). Always fires → guarantee.</td></tr>
   <tr><td>CLAUDE.md</td><td>Project constitution read each session. Guidance — the model can drift from it.</td></tr>
-  <tr><td>Skill / slash command</td><td>Saved prompt template (/name); allowed-tools restricts powers; context: fork isolates output.</td></tr>
+  <tr><td>Skill / slash command</td><td>Saved prompt template (/name), in <code>.claude/skills/&lt;name&gt;/SKILL.md</code> or <code>.claude/commands/</code> (project, in git) vs <code>~/.claude/…</code> (personal); <strong>allowed-tools</strong> scopes its powers; <code>context: fork</code> isolates output. <em>Exam note: the guide describes <code>allowed-tools</code> as restricting tool access during the skill — answer it that way. Current product docs describe it as auto-approving listed tools, with <code>disallowed-tools</code> doing the restricting.</em></td></tr>
   <tr><td>Plan mode</td><td>Read-only propose-then-approve gate before any edits. Size it to blast radius.</td></tr>
   <tr><td>Headless mode</td><td>claude -p: one prompt in, answer out, exit. CI's shape. Output JSON via --output-format json (answer in .result).</td></tr>
   <tr><td>MCP</td><td>Open standard plugging external systems into the model. Tools (model acts), resources (app supplies), prompts (user templates).</td></tr>
@@ -90,7 +91,7 @@ window.CCAF.pages.push({
   <tr><td>Exponential backoff</td><td>Retry waits 1s, 2s, 4s… Standard transient response.</td></tr>
   <tr><td>Provenance</td><td>Claim→source mapping that travels with the data, schema-enforced, independently verified.</td></tr>
   <tr><td>Independent review</td><td>A fresh instance (or human) checks the work — never the author instance.</td></tr>
-  <tr><td>Batch vs. sync API</td><td>Batch: async (typically &lt;24h, no guaranteed completion time), ~50% cost, bulk/overnight. Sync: someone is waiting.</td></tr>
+  <tr><td>Batch vs. sync API</td><td>Batch: async, up to a 24-hour processing window with <strong>no latency SLA</strong>, ~50% cost, bulk/overnight; correlate requests to responses with <code>custom_id</code> (resubmit only the failures); <strong>no multi-turn tool calling</strong> in a single batch request. Sync: someone is waiting.</td></tr>
   <tr><td>Least privilege</td><td>Grant the narrowest tools/permissions the task needs. Expand on evidence, not "flexibility".</td></tr>
 </table>
 

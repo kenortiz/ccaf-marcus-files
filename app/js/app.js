@@ -371,7 +371,7 @@ window.CCAF = window.CCAF || { pages: [] };
     if (isExam) {
       qz.appendChild(el(
         '<p>Suggested pace: <strong>2 minutes per question</strong> (' + total * 2 + ' min total). ' +
-        'The timer is advisory — the real exam is ~120 min for ~60 questions. Answer <em>every</em> question; there is no guessing penalty.</p>'
+        'The timer is advisory — the real exam is 120 min for 60 questions. Answer <em>every</em> question: a blank is certainly wrong.</p>'
       ));
       qz.appendChild(el('<div class="exam-hud"><span>⏱</span><span class="timer" id="exam-timer">--:--</span><span class="dim" style="color:var(--text-dim)">advisory pace clock</span></div>'));
     }

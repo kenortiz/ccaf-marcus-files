@@ -1,12 +1,14 @@
 # The Marcus Files — CCA-F Story-Driven Study Guide
 
-A free, **story-driven, hands-on study guide** for the **Claude Certified Architect – Foundations (CCA-F)** exam, built as a self-contained static web app.
+A free, **story-driven, hands-on study guide** for the **Claude Certified Architect – Foundations** exam (exam code **CCAR-F**), built as a self-contained static web app.
 
 **▶ Live demo: https://kenortiz.github.io/ccaf-marcus-files/**
 
 Instead of flashcards, you follow **Marcus** — a senior architect on the AI Center of Excellence team at the fictional *Apex Consulting* — through eight client engagements. Each episode dramatizes one slice of the exam: Marcus hits a real production problem, checks the official docs, and rebuilds the system the right way. **You build it alongside Marcus**, step by step, in your own terminal — then drill the exam questions that test that pattern.
 
 > **Unofficial & independent.** Not affiliated with, endorsed by, or sponsored by Anthropic. All characters and companies are fictional. Always trust the live official docs and your official exam guide over this (or any) study aid.
+>
+> **Content verified against the Claude Certified Architect – Foundations Exam Guide v1.0 (effective July 2026) and the Anthropic Certification Exam Policy (last updated June 25, 2026).**
 
 ---
 
@@ -34,7 +36,9 @@ Instead of flashcards, you follow **Marcus** — a senior architect on the AI Ce
 | **D4 · Prompt & Structured Output** | 20% | Criteria over vibes, few-shot, forced tools, schema design, batch vs. sync |
 | **D5 · Context & Reliability** | 15% | Context budget, error taxonomy, lost-in-the-middle, provenance, failure design |
 
-~60 questions · ~120 minutes · **pass = 720/1000**. (Aim for **85%+** on the mock before booking.)
+**60 questions · 120 minutes · pass = a scaled score of 720** on a 100–1,000 range, scored criterion-referenced (against a fixed standard, not a curve). Items are **multiple-choice *and* multiple-response** — each one states how many responses to select. Four of the six exam scenarios are drawn at random. Delivered by **Pearson VUE**, online-proctored or at a test center; **$125 USD** per attempt; the credential is valid **12 months**.
+
+(Aim for **85%+** on the mock before booking.)
 
 ---
 

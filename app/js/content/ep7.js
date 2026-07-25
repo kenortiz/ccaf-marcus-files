@@ -146,6 +146,32 @@ echo "Sentry: no blocking findings."</pre></div>
   </div></div>
 </div>
 
+<h2>The sentry meets a 14-file pull request</h2>
+<p>Two weeks in, the platform team ships a big one: fourteen files, a refactor threaded through all of them. The sentry's findings come back <em>inconsistent</em> — it flags a pattern in one file and passes the identical pattern in another, and two findings contradict each other outright.</p>
+<p>Jordan's diagnosis is the natural one: "The model's not good enough for a PR that size. Bigger context window?"</p>
+<p>"The context isn't full," Marcus says. "Attention is diluted. Fourteen files of diff in one pass means nothing gets read carefully. That's not a capability problem — it's a decomposition problem."</p>
+<div class="co why"><span class="co-t">🎯 The fix: per-file passes, then one integration pass</span>
+Split it. Run a <strong>local pass per file</strong> — each one sees a single file and reviews it properly — then a <strong>separate integration pass</strong> that looks only at cross-file concerns: data flow between the changed modules, contract mismatches, an interface changed in one place and not another. Each pass gets a job small enough to do carefully. Combining them into one prompt is what produced the inconsistency, and no context window fixes it because the problem was never capacity.</div>
+<div class="co trap"><span class="co-t">⚠ Trap</span>
+Two tempting wrong answers here. <em>"Use a model with a bigger context window"</em> — the window wasn't full; attention quality is not the same resource as capacity. And <em>"run it three times and only report findings that appear in all three"</em> — consensus suppresses exactly the real bugs that are caught intermittently, which is the opposite of what you want from a reviewer.</div>
+<div class="co lens"><span class="co-t">🔍 Fixed pipeline or adaptive decomposition?</span>
+A <strong>fixed sequential pipeline</strong> (prompt chaining) is right when the stages are known in advance and always the same: extract → validate → summarize. <strong>Adaptive decomposition</strong> is right when what to do next depends on what you just found — map the structure, identify the high-impact areas, then build a prioritized plan that changes as dependencies surface. Reviewing a PR of unknown shape is the second kind; a nightly extraction job is the first. Picking the fixed pipeline for adaptive work is how you get a rigid machine that misses the actual problem.</div>
+
+<h2>Choosing the right built-in tool</h2>
+<p>The sentry reads code with the same built-in tools you use interactively, and the exam expects you to pick between them deliberately. Marcus's cheat sheet:</p>
+<table>
+  <tr><th>Tool</th><th>Reach for it when…</th></tr>
+  <tr><td><code>Grep</code></td><td>You're searching <strong>content</strong> — who calls this function, where does this error string come from, which files import this module.</td></tr>
+  <tr><td><code>Glob</code></td><td>You're matching <strong>file paths</strong> — <code>**/*.test.tsx</code>, every migration file, everything under a directory.</td></tr>
+  <tr><td><code>Read</code> / <code>Write</code></td><td>You need a <strong>whole file</strong> — read it entirely, or replace it entirely.</td></tr>
+  <tr><td><code>Edit</code></td><td>You're making a <strong>targeted change</strong>, matched on unique surrounding text.</td></tr>
+  <tr><td><code>Bash</code></td><td>You need to <em>run</em> something — tests, a build, git.</td></tr>
+</table>
+<div class="co tip"><span class="co-t">💡 The one mechanical fact worth memorizing</span>
+<code>Edit</code> matches on unique text. When the text you're targeting appears more than once in the file, the edit <strong>fails</strong> — that's the tool protecting you from changing the wrong copy. The fallback is <code>Read</code> the file, then <code>Write</code> it back with the change applied. Not "try Edit again with the same string."</div>
+<div class="co why"><span class="co-t">🎯 Exploring a codebase you don't know</span>
+Don't read everything upfront — that's how you fill a context window before you've learned anything. Work <strong>incrementally</strong>: <code>Grep</code> for an entry point, <code>Read</code> that file, follow its imports, repeat. To trace how a function is used across wrapper modules, first identify every name it's exported and re-exported under, then search for each name — searching only the original name misses every call that goes through a wrapper.</div>
+
 <h2>Debrief</h2>
 <div class="story">
   <div class="scene">APEX CONSULTING — PLATFORM TEAM STANDUP, TWO SPRINTS LATER</div>
@@ -157,6 +183,26 @@ echo "Sentry: no blocking findings."</pre></div>
 <div class="log"><b>MARCUS'S NOTES:</b> An automated reviewer earns exactly as much trust as its silence is worth. Scope it read-only, set the severity bar in criteria and examples, demand a contract for its output, and validate before the gate. The judgment is the model's. The gate is mine.</div>
 `,
   quiz: [
+    {
+      q: "S5 · A reviewer agent handles a 14-file pull request in a single pass. Its findings are inconsistent — the same pattern is flagged in one file and passed in another, and two findings contradict each other. The context window is not full. Best fix?",
+      dom: "D1",
+      opts: [
+        { t: "Decompose it: one local review pass per file, then a separate integration pass for cross-file concerns.", correct: true, why: "Attention dilutes across fourteen files even when capacity is fine, so nothing gets read carefully. Give each pass a job small enough to do properly — per-file for local issues, one dedicated pass for data flow and contracts between them." },
+        { t: "Switch to a model with a larger context window.", why: "Treats an attention-quality problem as a capacity problem. The window wasn't full — more room to be careless doesn't produce careful reading.", trap: "Wrong root cause" },
+        { t: "Run the review three times and report only findings that appear in all three runs.", why: "Consensus filtering suppresses precisely the real bugs that get caught intermittently. You'd trade inconsistency for confident under-reporting.", trap: "Over-engineered" },
+        { t: "Cap the reviewer to the five largest changed files to keep the input small.", why: "Small input, but now nine files are silently unreviewed. Reducing scope isn't the same as decomposing work.", trap: "Other (scope reduction ≠ decomposition)" }
+      ]
+    },
+    {
+      q: "S4 · An agent must apply the same targeted change to one function in a file — but the exact text it's matching on appears three times. The Edit call fails. Correct next step?",
+      dom: "D2",
+      opts: [
+        { t: "Read the file, then Write it back with the change applied.", correct: true, why: "Edit matches on unique text by design — the failure is the tool refusing to guess which of the three you meant. Read + Write is the documented fallback when uniqueness can't be established." },
+        { t: "Retry the Edit with the same match string.", why: "Nothing has changed, so it fails identically. Retrying an operation whose precondition is still violated is the blind-retry anti-pattern from EP 06.", trap: "Wrong root cause" },
+        { t: "Use Grep to change the matching lines in place.", why: "Grep searches content; it doesn't modify files. This is a capability the tool doesn't have.", trap: "Fictional feature" },
+        { t: "Use Glob to locate the specific occurrence, then Edit that line number.", why: "Glob matches file paths, not content within a file — and Edit targets text, not line numbers. Both halves misread what the tools do.", trap: "Fictional feature" }
+      ]
+    },
     {
       q: "A CI review bot's verdict is consumed by grepping its prose for \"LGTM\". Last week a review containing \"this is NOT LGTM-worthy\" auto-passed the gate. The fix?",
       dom: "D3",

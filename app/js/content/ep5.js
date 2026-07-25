@@ -96,6 +96,15 @@ A formal description of the exact shape data must take (fields, types, required 
 <div class="co def"><span class="co-t">📦 Definition — tool_choice</span>
 Controls tool use: <code>auto</code> (model decides) · <code>any</code> (must call <em>some</em> tool) · <code>{"type":"tool","name":"X"}</code> (must call <em>this</em> tool). Forcing a specific tool whose input schema is your output format = guaranteed structured extraction.</div>
 
+<h3>Designing the schema itself</h3>
+<p>Nullable fields stop invention. Two more schema habits stop the quieter failures:</p>
+<ul>
+  <li><strong>Give enums an escape hatch.</strong> A closed enum forces the model to pick a listed value even when reality doesn't offer one — so a novel document type gets filed as whichever option is least wrong, and you never find out. Pair the enum with an <code>"other"</code> value plus a free-text detail field, and add <code>"unclear"</code> for genuinely ambiguous cases. Same instinct as the nullable field: <strong>always give the model a truthful way to say "not this."</strong> The <code>"other"</code> entries then become your backlog of categories worth adding.</li>
+  <li><strong>Put normalization rules in the prompt, not just the schema.</strong> A schema can say <code>invoice_date</code> is a string in ISO form; it can't say how to resolve <code>12/01/26</code>. When source formatting is inconsistent, state the rule <em>and</em> show it resolved in an example — as the second worked example above does.</li>
+</ul>
+<div class="co tip"><span class="co-t">💡 When you don't know which schema applies</span>
+Forcing one specific tool is right when you know what you're extracting. When the document type is unknown up front — an invoice, a receipt, or a purchase order could each arrive — define one tool per type and use <code>tool_choice: "any"</code>. The model must call <em>one</em> of them, so you still get guaranteed structured output; it just gets to pick which schema fits. That's the legitimate use of <code>"any"</code>: guaranteeing a tool call happens at all, rather than guaranteeing which one.</div>
+
 <div class="co tip"><span class="co-t">💡 Not running the build?</span> Skip the terminal and take this to the exam: <strong>for a shape you parse, force a tool/schema instead of asking nicely; nullable fields stop the model inventing data; and a valid schema guarantees structure, not truth.</strong> The drills test that reasoning, not your setup.</div>
 
 <div class="lab">
@@ -152,7 +161,7 @@ extract_tool = {
 
 def extract(doc_text: str) -> dict:
     resp = client.messages.create(
-        model="claude-sonnet-4-6", max_tokens=1024,
+        model="claude-sonnet-5", max_tokens=1024,
         tools=[extract_tool],
         tool_choice={"type": "tool", "name": "record_invoice"},  # FORCED
         messages=[{"role": "user", "content": PROMPT.format(doc=doc_text)}],
@@ -185,8 +194,17 @@ if __name__ == "__main__":
 </div>
 
 <h2>Batch vs. live — one more dial</h2>
-<p>Cascade's pile is overnight bulk work: no clerk is waiting on any single invoice. That's the <strong>Batch API</strong> — asynchronous (typically well under 24h, but with <em>no</em> guaranteed completion time), ~50% cost. The moment a human is waiting on the answer (a clerk querying one record, a support customer mid-chat), it must be the <strong>synchronous</strong> API.</p>
+<p>Cascade's pile is overnight bulk work: no clerk is waiting on any single invoice. That's the <strong>Batch API</strong> — asynchronous, with an <strong>up-to-24-hour processing window and no latency guarantee</strong>, at ~50% cost. (Don't reason from "it's usually faster than that" — an unguaranteed latency is exactly what disqualifies batch for anything blocking.) The moment a human is waiting on the answer (a clerk querying one record, a support customer mid-chat), it must be the <strong>synchronous</strong> API.</p>
 <div class="co trap"><span class="co-t">⚠ Trap</span>"Cut costs by using the Batch API for the live support agent." An async window with no completion-time guarantee makes it categorically wrong for anything user-facing. Batch = overnight/bulk; sync = someone is waiting. (Conversely: processing 50,000 archival invoices synchronously is the over-engineered twin.)</div>
+
+<h3>Running a batch without losing track of it</h3>
+<ul>
+  <li><strong>Every request carries a <code>custom_id</code>.</strong> Results don't come back in order, so the <code>custom_id</code> is how you correlate each response to the invoice it came from. It's also how you recover: when 300 of 50,000 fail, you resubmit <em>those 300</em> — identified by id, chunked if they were oversized — not the whole run.</li>
+  <li><strong>Batch does not do multi-turn tool calling</strong> within a single request. Anything needing a back-and-forth loop belongs in the synchronous API.</li>
+  <li><strong>You poll for completion</strong> — nothing pushes results to you when the batch finishes.</li>
+  <li><strong>Work backwards from the SLA.</strong> If finance needs every invoice processed within 30 hours and the batch window can take up to 24, submitting once a day is cutting it fine. Submit every 4 hours and the deadline holds even for a document that lands right after a batch closes.</li>
+  <li><strong>Refine the prompt on a sample first.</strong> Run 50 documents, read the output, fix the prompt — <em>then</em> spend on 50,000. Discovering a systematic extraction error after the full run is an expensive way to learn it.</li>
+</ul>
 
 <div class="story">
   <div class="scene">INT. CASCADE COMMERCE — RECORDS HALL — END OF DAY</div>

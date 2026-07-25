@@ -24,7 +24,7 @@ window.CCAF.pages.push({
   <div class="scene">COLD OPEN — APEX CONSULTING — CONFERENCE ROOM B, 8:00 AM</div>
   <p>Jordan's CCA-F exam is in two weeks. Jordan has made the classic mistake of mentioning this to Marcus, who has therefore blocked Conference Room B for the morning and printed a blank practice schedule.</p>
   <p>"This looks like a lot," Jordan says, surveying the whiteboard Marcus has already filled with domain weights and failure mode categories.</p>
-  <p>"It's sixty questions," Marcus says. "Two minutes each. Four answer choices, engineered by people who know exactly how you think. It is winnable — not because it's easy, but because the patterns repeat. High scorers don't know more than you. They <em>recognize faster</em> and they <em>control the clock</em>."</p>
+  <p>"It's sixty questions," Marcus says. "Two minutes each. Most hand you four choices and want one of them. Some want two, or three — and the question tells you which. Miss that line and you've lost the item before you started thinking. It is winnable — not because it's easy, but because the patterns repeat. High scorers don't know more than you. They <em>recognize faster</em> and they <em>control the clock</em>."</p>
   <p>He hands Jordan a printout. "Before you touch the mock: the playbook. Walk me through it."</p>
 </div>
 
@@ -33,8 +33,21 @@ window.CCAF.pages.push({
 <ol>
   <li><strong>Know it cold?</strong> Pick it. Move. Do not second-guess answers you knew instantly.</li>
   <li><strong>Stuck between two?</strong> List what the scenario <em>requires</em>; pick the option meeting more requirements. Still tied? Eliminate whichever contradicts a stated fact. Still tied? Pick your lean, <strong>flag it</strong>, move.</li>
-  <li><strong>No idea?</strong> Eliminate the obvious wrong (usually a fictional feature or an out-of-scope topic), narrow to two, apply rule 2. Flag. Move. <strong>Never leave a blank</strong> — there's no guessing penalty.</li>
+  <li><strong>No idea?</strong> Eliminate the obvious wrong (usually a fictional feature or an out-of-scope topic), narrow to two, apply rule 2. Flag. Move. <strong>Never leave a blank</strong> — the guide describes no penalty for a wrong answer, and a blank is certainly wrong, so a considered guess strictly beats nothing.</li>
 </ol>
+
+<h3>Multiple-response items — a different motion</h3>
+<p>Some items are <strong>multiple-response</strong>: they want more than one option, and <strong>the item states how many</strong>. This is not a harder version of best-of-four. It's a different reasoning motion, and it breaks the exact habit the rest of the exam rewards.</p>
+<ul>
+  <li><strong>Read the "select N" line first</strong> — before the options, not after. It changes how you read everything below it.</li>
+  <li><strong>Best-of-four lets you compare.</strong> A weak option dies standing next to a stronger one, so elimination works. Multiple-response removes that gradient: several options can be independently correct, and a good option is no longer evidence against its neighbour.</li>
+  <li><strong>Judge each option on its own merits</strong> against the scenario — true or false, in or out. Do not rank them against each other.</li>
+  <li><strong>Run the trap check per option</strong>, not comparatively: <em>is this one over-engineered? is this one a fictional feature?</em> One at a time.</li>
+  <li><strong>Select exactly N.</strong> Holding N+1? The weakest one is failing a requirement the scenario actually states — go find it. Holding N−1? You eliminated one too early, probably by comparison.</li>
+</ul>
+<div class="co lens"><span class="co-t">🎯 On partial credit</span>The exam guide does not say whether a partially-correct multiple-response answer earns partial credit. Don't gamble on it: practise as though it's all-or-nothing — every one of the N right, or count the item wrong.</div>
+
+<div class="co tip"><span class="co-t">💡 A limit of this mock</span>The mock below is single-select throughout, so it drills recognition and pace but <strong>not</strong> the multiple-response motion. When you practise elsewhere — or sit the real thing — run the five rules above deliberately until they're automatic.</div>
 <h3>Pace control</h3>
 <ul>
   <li>Checkpoints: <strong>Q15 ≈ 30 minutes · Q30 ≈ 60 minutes.</strong> Behind? Flag more aggressively. Never five minutes on one question while fifty wait.</li>
@@ -112,7 +125,7 @@ Run it timed and honest — no notes, no peeking at The Playbook. Grade, then st
       dom: "D2",
       opts: [
         { t: "\"Error: lookup failed\"", why: "Unactionable — retry? escalate? apologize? The agent can only guess.", trap: "Other (failure not first-class)" },
-        { t: "isError + errorCategory \"transient\", retryable true, message \"CRM maintenance window, ends ~10:00\", suggestion \"retry after, or offer the customer a callback\".", correct: true, why: "Category, retryability, and a next-step suggestion: failure as decision-grade data." },
+        { t: "isError + errorCategory \"transient\", isRetryable true, message \"CRM maintenance window, ends ~10:00\", suggestion \"retry after, or offer the customer a callback\".", correct: true, why: "Category, retryability, and a next-step suggestion: failure as decision-grade data." },
         { t: "HTTP 503 passed through raw.", why: "Status codes are for HTTP clients; the agent needs semantics (is this retryable? what do I tell the customer?).", trap: "Other (failure not first-class)" },
         { t: "Return an empty customer record so the conversation continues smoothly.", why: "Fabricating an empty success is silent failure — the agent now reasons on false data.", trap: "Other (failure hidden)" }
       ]

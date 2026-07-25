@@ -25,13 +25,13 @@ window.CCAF.pages.push({
 </div>
 
 <div class="co def"><span class="co-t">📋 What is this?</span>
-An unofficial, story-driven study guide for the <strong>Certified Claude Architect – Foundational (CCA-F)</strong> exam. Eight episodes, five domains, one mock exam. Each episode is a client engagement at the fictional Apex Consulting AI CoE — you learn the exam material by watching Marcus work through real architectural problems.</div>
+An unofficial, story-driven study guide for the <strong>Claude Certified Architect – Foundations</strong> exam (exam code <strong>CCAR-F</strong>). Eight episodes, five domains, one mock exam. Each episode is a client engagement at the fictional Apex Consulting AI CoE — you learn the exam material by watching Marcus work through real architectural problems.</div>
 
 <div class="co tip"><span class="co-t">💡 How to use this</span>
 <ol style="margin:8px 0 0;padding-left:1.4em">
   <li><strong>Read the story.</strong> Each episode opens with a cold open that sets up the problem. The story is not decoration — the scenario is the lesson.</li>
   <li><strong>Hit the concepts.</strong> The technical content follows. Use the jump nav at the top to skip ahead after your second read-through.</li>
-  <li><strong>Do the build <em>(optional for non-coders)</em>.</strong> Every episode has a hands-on lab — run the commands in your own terminal; the reflexes stick faster when you do it yourself. Not hands-on, or short on time? The exam is multiple-choice — you can read each lab for the concept and put your effort into the drills instead.</li>
+  <li><strong>Do the build <em>(optional for non-coders)</em>.</strong> Every episode has a hands-on lab — run the commands in your own terminal; the reflexes stick faster when you do it yourself. Not hands-on, or short on time? The exam is written rather than practical — you can read each lab for the concept and put your effort into the drills instead.</li>
   <li><strong>Drill the questions.</strong> Each episode ends with scenario drills tied to that episode's domain. The <a href="#/ep8">Final Assessment</a> is a timed 22-question mock covering all five domains.</li>
 </ol>
 <p style="margin:12px 0 0"><strong>Time budget:</strong> roughly <strong>30–40 min per episode</strong> if you do the builds (~4–5 hours total), or a read-and-drill <strong>fast track of ~10–15 min per episode</strong> if you skip them. Do one episode per sitting — this is not meant to be finished in one go.</p>
@@ -51,7 +51,8 @@ An unofficial, story-driven study guide for the <strong>Certified Claude Archite
   <tr><td><strong>D3 · Claude Code Config</strong></td><td>20%</td><td>CLAUDE.md vs hooks, settings hierarchy, headless mode, CI/CD use</td></tr>
   <tr><td><strong>D4 · Prompt &amp; Structured Output</strong></td><td>20%</td><td>Criteria over impressions, few-shot, forced tools, schema design, batch vs sync</td></tr>
   <tr><td><strong>D5 · Context &amp; Reliability</strong></td><td>15%</td><td>Context budget, error taxonomy, lost-in-the-middle, provenance, failure design</td></tr>
-  <tr><td colspan="2"><strong>Total</strong></td><td>~60 questions · 2 hours · Pass = 720/1000</td></tr>
+  <tr><td colspan="2"><strong>Total</strong></td><td>60 questions · 120 minutes · pass = scaled 720 of 100–1,000</td></tr>
+  <tr><td colspan="2"><strong>Item format</strong></td><td>Multiple-choice <em>and</em> multiple-response — each item states how many to select</td></tr>
 </table>
 
 <h2>Your mastery by domain</h2>

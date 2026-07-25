@@ -155,7 +155,7 @@ if __name__ == "__main__":
     <p>Add a verifier that sees only the document and the extraction — fresh context, no stake in defending the answer:</p>
     <div class="codeblock"><span class="cb-label">extract.py (continued)</span><pre>def independent_review(doc_text: str, extraction: dict) -> str:
     resp = client.messages.create(
-        model="claude-sonnet-4-6", max_tokens=400,
+        model="claude-sonnet-5", max_tokens=400,
         system="You are a skeptical auditor. You did NOT produce this "
                "extraction. Verify each field against the document. "
                "Reply VALID, or list every discrepancy.",
@@ -186,6 +186,30 @@ if __name__ == "__main__":
 
 <div class="co trap"><span class="co-t">⚠ Trap roundup — D5's most common traps</span>
 "Retry until it succeeds" (hangs on permanent failures) · "Skip failures silently to keep the batch green" (audit nightmare) · "Retry the same prompt on validation failure" (no feedback = same error) · "The model will remember the figure from earlier in the long session" (middle-loss + compaction) · "Have it re-check its own work" (self-review) · "Escalate based on the model's self-rated confidence alone" (poorly calibrated — use it to <em>route to review</em>, never as the sole gate on high-stakes actions).</div>
+
+<h3>The long-session version of the same problem</h3>
+<p>Extraction jobs aren't the only place this bites. Two weeks later Marcus is four hours into exploring an unfamiliar codebase with an agent, and the answers start going soft: it references "typical patterns in services like this" instead of the specific classes it read an hour ago, and two of its answers contradict each other.</p>
+<p>That vagueness is the symptom worth learning to name. Nothing errored. The agent didn't announce a problem. It quietly stopped reasoning from what it had actually found and started reasoning from what code like this usually looks like — <strong>a generic answer where a specific one used to be is the tell that context has degraded.</strong></p>
+<div class="co why"><span class="co-t">🎯 Externalize, don't remember</span>
+<ul style="margin:8px 0 0;padding-left:1.4em">
+  <li><strong>Scratchpad files.</strong> As findings land, write them to a file — where the auth flow starts, which module owns retries, the three gotchas found so far. A file survives compaction, a session boundary, and a crash; a transcript survives none of them.</li>
+  <li><strong>Summarize before you branch.</strong> Finishing one exploration phase and about to spawn subagents for the next? Summarize the findings first and inject that summary into their initial context. Otherwise each subagent re-derives what you already know — expensively, and inconsistently.</li>
+  <li><strong>A manifest for crash recovery.</strong> On long multi-agent runs, have each agent export its state to a known location and write a <strong>manifest</strong> the coordinator reads on resume, injecting it back into the agents' prompts. Recovery then means reloading a file, not re-running four hours of work — and it's the same lens as annotated partial results: the system should be able to say exactly what it already knows.</li>
+</ul></div>
+<div class="co tip"><span class="co-t">💡 Two ways to say "write it down"</span>
+<code>/compact</code> is the <em>reactive</em> move — you're near the limit and need room. Externalizing to a scratchpad or manifest is the <em>proactive</em> one, and it's strictly better for anything load-bearing: compaction decides what to keep, and it drops exactly the specifics (numbers, dates, identifiers) you'll wish it hadn't.</div>
+
+<h3>Schemas that make errors visible</h3>
+<p>One more trick from the rebuild, and it's a small change with a large payoff: <strong>design the output schema so mistakes become inspectable rather than invisible.</strong></p>
+<div class="codeblock"><span class="cb-label">a self-correcting extraction result</span><pre>{
+  "line_items": [ ... ],
+  "calculated_total": 1240.50,     // summed from line_items, by the model
+  "stated_total": 1240.50,         // as printed on the document
+  "conflict_detected": false       // set true when the two disagree
+}</pre></div>
+<p>Ask for the total <em>twice</em> — once computed from the parts, once as printed — plus a flag when they disagree. Now an arithmetic or OCR error surfaces as a boolean your pipeline can route on, instead of a plausible wrong number that validates against the schema perfectly. Same idea on review findings: have each one carry a <code>detected_pattern</code> field naming what triggered it, so when developers start dismissing findings you can see <em>which pattern</em> is generating the noise and fix that rule, rather than guessing at the prompt.</p>
+<div class="co lens"><span class="co-t">🔍 Why this isn't self-review</span>
+It looks adjacent to "have the model check its own work," but it isn't. Self-review asks the model to <em>re-judge</em> its own conclusion, which it defends. This asks it to <em>report two independent observations</em> and lets <strong>your code</strong> compare them. The judgment moves out of the model and into a deterministic check — the determinism dial, applied to a schema.</div>
 
 <div class="story">
   <div class="scene">INT. APEX CONSULTING — ON-CALL BRIDGE — 6:12 AM</div>
